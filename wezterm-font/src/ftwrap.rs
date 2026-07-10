@@ -344,7 +344,7 @@ impl Face {
                 ft_result(FT_Get_MM_Var(self.face, &mut mm), ())
                     .context("FT_Get_MM_Var")
                     .unwrap();
-                {
+                if !mm.is_null() {
                     let mm = &*mm;
 
                     let styles = from_raw_parts(mm.namedstyle, mm.num_namedstyles as usize);
@@ -369,9 +369,9 @@ impl Face {
                             width = width * scale;
                         }
                     }
-                }
 
-                FT_Done_MM_Var(self.lib, mm);
+                    FT_Done_MM_Var(self.lib, mm as *const _ as *mut _);
+                }
             }
         }
 
